@@ -14,7 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      contact_leads: {
+        Row: {
+          business_name: string
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          phone: string
+          service_interest: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_name: string
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          phone: string
+          service_interest: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          phone?: string
+          service_interest?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      portfolio_projects: {
+        Row: {
+          business_name: string
+          category: string
+          created_at: string
+          display_order: number
+          id: string
+          image_label: string
+          is_published: boolean
+          project_type: string
+          result: string
+          updated_at: string
+        }
+        Insert: {
+          business_name: string
+          category: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_label: string
+          is_published?: boolean
+          project_type: string
+          result: string
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string
+          category?: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_label?: string
+          is_published?: boolean
+          project_type?: string
+          result?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
