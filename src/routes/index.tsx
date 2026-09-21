@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight, BarChart3, Bot, Check, ChevronRight, Code2, Globe2,
   Instagram, Linkedin, Mail, MapPin, Menu, MessageCircle, Phone,
-  Quote, Search, ShieldCheck, Sparkles, Timer, X, Zap,
+  Search, ShieldCheck, Sparkles, Timer, X, Zap,
 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -111,10 +111,6 @@ function HomePage() {
       <section id="portfolio" className="bg-secondary py-24"><SectionHeading kicker="Selected work" title="Real Businesses. Real Results." text="A look at the websites and systems we've built to help businesses grow their digital presence." />
         <div className="mx-auto mt-10 flex max-w-7xl flex-wrap gap-2 px-5 lg:px-8">{["All","Websites","Systems","E-commerce"].map((tab) => <button type="button" key={tab} onClick={() => setFilter(tab)} className={`rounded-lg px-5 py-2.5 text-sm font-bold transition ${filter === tab ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:text-primary"}`}>{tab}</button>)}</div>
         <div className="mx-auto mt-8 grid max-w-7xl gap-6 px-5 md:grid-cols-3 lg:px-8">{visibleProjects.map((p, i) => <article key={p.id} className="overflow-hidden rounded-xl border border-border bg-card shadow-soft"><ProjectVisual index={i} label={p.image_label} /><div className="p-6"><span className="rounded-full bg-coral px-3 py-1 text-xs font-bold text-coral-foreground">{p.category}</span><h3 className="mt-4 text-xl font-extrabold">{p.business_name}</h3><p className="mt-1 text-sm font-semibold text-primary">{p.project_type}</p><p className="mt-3 text-sm leading-6 text-muted-foreground">{p.result}</p></div></article>)}</div>
-      </section>
-
-      <section className="py-24"><SectionHeading kicker="Client perspective" title="Trusted by Businesses That Expect More" />
-        <div className="mx-auto mt-12 grid max-w-7xl gap-6 px-5 md:grid-cols-3 lg:px-8">{[["Rehoboth InfoTech didn't just build us a website — they helped us understand how to actually get customers from it.","Asha M. — Sample Client","Kipepeo Tours — Sample Business"],["Fast, professional, and they actually listened to what our business needed instead of pushing a generic template.","David K. — Sample Client","Mwangaza Supplies — Sample Business"],["The system they built has saved us hours of manual work every week.","Neema J. — Sample Client","AfyaPoint — Sample Business"]].map(([q,n,b]) => <figure key={q} className="rounded-xl border border-border bg-card p-7 shadow-soft"><Quote className="text-primary" size={34} /><blockquote className="mt-5 text-lg font-semibold leading-8">“{q}”</blockquote><figcaption className="mt-6 border-t border-border pt-5 text-sm"><strong>{n}</strong><span className="mt-1 block text-muted-foreground">{b}</span></figcaption></figure>)}</div>
       </section>
 
       <section id="pricing" className="bg-deep py-24 text-primary-foreground"><SectionHeading dark kicker="Simple packages" title="Packages Built to Fit Your Business" />
