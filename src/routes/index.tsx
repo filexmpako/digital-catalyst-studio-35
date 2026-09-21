@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyNewLead } from "@/lib/notify-lead";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -66,7 +67,9 @@ function HomePage() {
     const parsed = schema.safeParse(Object.fromEntries(form));
     if (!parsed.success) { setStatus("error"); return; }
     const { error } = await supabase.from("contact_leads").insert(parsed.data);
-    if (error) setStatus("error"); else { setStatus("sent"); event.currentTarget.reset(); }
+    if (error) { setStatus("error"); return; }
+    setStatus("sent"); event.currentTarget.reset();
+    notifyNewLead({ data: parsed.data }).catch((err) => console.error("[lead-notify] failed to send notification email", err));
   }
 
   const visibleProjects = filter === "All" ? projects : projects.filter((p) => p.category === filter);
