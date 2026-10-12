@@ -26,7 +26,7 @@ function apply(p: P) {
 
 export function PaletteSwitcher() {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(PALETTES[0].name);
+  const [active, setActive] = useState(PALETTES[0]!.name);
 
   useEffect(() => {
     const saved = PALETTES.find((p) => p.name === localStorage.getItem(KEY));
