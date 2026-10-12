@@ -63,6 +63,7 @@ export type Database = {
           image_label: string
           is_published: boolean
           project_type: string
+          project_url: string | null
           result: string
           updated_at: string
         }
@@ -75,6 +76,7 @@ export type Database = {
           image_label: string
           is_published?: boolean
           project_type: string
+          project_url?: string | null
           result: string
           updated_at?: string
         }
@@ -87,6 +89,7 @@ export type Database = {
           image_label?: string
           is_published?: boolean
           project_type?: string
+          project_url?: string | null
           result?: string
           updated_at?: string
         }
