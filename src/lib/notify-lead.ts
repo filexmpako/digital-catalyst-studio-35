@@ -1,20 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { sendLovableEmail } from "@lovable.dev/email-js";
 
+import { leadSchema } from "@/lib/lead-schema";
+
 const NOTIFY_EMAIL = "lixdreyz@gmail.com";
 const FROM_EMAIL = { name: "Rehoboth InfoTech", address: "leads@rehobothinfotech.co.tz" };
 
-interface LeadNotification {
-  name: string;
-  business_name: string;
-  email: string;
-  phone: string;
-  service_interest: string;
-  message: string;
-}
-
 export const notifyNewLead = createServerFn({ method: "POST" })
-  .validator((data: LeadNotification) => data)
+  .validator(leadSchema)
   .handler(async ({ data }) => {
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) {
