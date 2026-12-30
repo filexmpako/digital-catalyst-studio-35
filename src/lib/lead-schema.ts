@@ -12,7 +12,11 @@ export const leadSchema = z.object({
     "Digital Visibility & SEO",
     "Business Automation Tools",
     "Maintenance & Support Plans",
+    "AI Solutions",
+    "AI Consultation",
     "Not sure yet",
   ]),
   message: z.string().trim().min(10).max(2000),
 });
+
+export type Lead = z.infer<typeof leadSchema>;

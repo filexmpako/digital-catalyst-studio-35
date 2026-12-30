@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  ArrowRight, BarChart3, Bot, Check, ChevronRight, Code2, Globe2,
+  ArrowRight, BarChart3, Bot, BrainCircuit, Check, ChevronRight, Code2, Globe2, Lightbulb,
   Mail, MapPin, MessageCircle, Phone,
   Search, ShieldCheck, Sparkles, Timer, Zap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Footer, SectionHeading, SiteHeader, WhatsAppButton } from "@/components/site-layout";
 import { leadSchema } from "@/lib/lead-schema";
+import { saveLead } from "@/lib/save-lead";
 import { notifyNewLead } from "@/lib/notify-lead";
 
 export const Route = createFileRoute("/")({
@@ -26,12 +27,16 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const services: { icon: typeof Globe2; title: string; text: string; page?: "/services/system-development" }[] = [
+type ServicePath = "/services/system-development" | "/services/ai-solutions" | "/services/ai-consultation";
+
+const services: { icon: typeof Globe2; title: string; text: string; page?: ServicePath }[] = [
   { icon: Globe2, title: "Website Design & Development", text: "A fast, professional website that makes the right first impression — built to convert visitors into customers, not just look good." },
   { icon: Code2, title: "Custom Systems & Software", page: "/services/system-development", text: "Booking systems, dashboards, POS, and CRM tools built around how your business actually works — so you spend less time on admin and more time growing." },
   { icon: Search, title: "Digital Visibility & SEO", text: "Being online isn't enough if no one can find you. We help your business show up on Google when customers are searching for what you offer." },
   { icon: Bot, title: "Business Automation Tools", text: "Automate payments, inventory tracking, and customer follow-ups — cut manual work and reduce costly mistakes." },
   { icon: ShieldCheck, title: "Maintenance & Support Plans", text: "Your website and systems stay fast, secure, and up to date — with a team on call when you need changes or run into issues." },
+  { icon: BrainCircuit, title: "AI Solutions", page: "/services/ai-solutions", text: "Chat assistants, document processing, and smart reports that handle repetitive work — so your team can focus on customers." },
+  { icon: Lightbulb, title: "AI Consultation", page: "/services/ai-consultation", text: "Not sure where AI fits in your business? Get clear, practical advice on what is worth doing, what isn't, and where to start." },
 ];
 
 type Project = { id: string; business_name: string; category: string; project_type: string; result: string; image_label: string; project_url?: string | null };
@@ -49,7 +54,13 @@ function HomePage() {
   const [projects, setProjects] = useState(projectsFallback);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "invalid" | "failed">("idle");
 
+  const [service, setService] = useState("");
+  const paidService = service.startsWith("AI ");
+
   useEffect(() => {
+    // Service pages link here with ?service=... to preselect the enquiry form.
+    const requested = new URLSearchParams(window.location.search).get("service");
+    if (services.some((s) => s.title === requested)) setService(requested ?? "");
     supabase.from("portfolio_projects").select("id,business_name,category,project_type,result,image_label,project_url").order("display_order").then(({ data }) => { if (data?.length) setProjects(data); });
   }, []);
 
@@ -60,9 +71,9 @@ function HomePage() {
     const form = new FormData(formElement);
     const parsed = leadSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) { setStatus("invalid"); return; }
-    const { error } = await supabase.from("contact_leads").insert(parsed.data);
+    const { error } = await saveLead(parsed.data);
     if (error) { console.error("[contact] could not save lead", error); setStatus("failed"); return; }
-    setStatus("sent"); formElement.reset();
+    setStatus("sent"); formElement.reset(); setService("");
     notifyNewLead({ data: parsed.data }).catch((err) => console.error("[lead-notify] failed to send notification email", err));
   }
 
@@ -85,7 +96,7 @@ function HomePage() {
       </section>
 
       <section id="services" className="py-24 lg:py-32"><SectionHeading kicker="What we build" title="Everything Your Business Needs to Win Online" text="From your first website to the systems that run your operations — we build the digital foundation that turns visibility into revenue." />
-        <div className="mx-auto mt-14 grid max-w-7xl gap-5 px-5 md:grid-cols-2 lg:grid-cols-6 lg:px-8">{services.map((s, i) => <article key={s.title} className={`group rounded-xl border p-7 shadow-soft transition hover:-translate-y-1 ${i % 2 ? "border-coral/25 bg-gradient-to-br from-coral/[0.07] to-card hover:border-coral/60" : "border-primary/25 bg-gradient-to-br from-primary/[0.07] to-card hover:border-primary/60"} ${i < 2 ? "lg:col-span-3" : "lg:col-span-2"}`}><div className={`mb-6 grid size-12 place-items-center rounded-lg ${i % 2 ? "bg-coral/10 text-coral" : "bg-primary/10 text-primary"}`}><s.icon /></div><h3 className="text-xl font-extrabold">{s.title}</h3><p className="mt-3 leading-7 text-muted-foreground">{s.text}</p>{s.page ? <Link to={s.page} aria-label={`Learn more about ${s.title}`} className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></Link> : <a href="#contact" className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></a>}</article>)}</div>
+        <div className="mx-auto mt-14 grid max-w-7xl gap-5 px-5 md:grid-cols-2 lg:grid-cols-6 lg:px-8">{services.map((s, i) => <article key={s.title} className={`group rounded-xl border p-7 shadow-soft transition hover:-translate-y-1 ${i % 2 ? "border-coral/25 bg-gradient-to-br from-coral/[0.07] to-card hover:border-coral/60" : "border-primary/25 bg-gradient-to-br from-primary/[0.07] to-card hover:border-primary/60"} ${i < 2 || i > 4 ? "lg:col-span-3" : "lg:col-span-2"} ${i === services.length - 1 && i % 2 === 0 ? "md:col-span-2" : ""}`}><div className={`mb-6 grid size-12 place-items-center rounded-lg ${i % 2 ? "bg-coral/10 text-coral" : "bg-primary/10 text-primary"}`}><s.icon /></div><h3 className="text-xl font-extrabold">{s.title}</h3><p className="mt-3 leading-7 text-muted-foreground">{s.text}</p>{s.page ? <Link to={s.page} aria-label={`Learn more about ${s.title}`} className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></Link> : <a href="#contact" className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></a>}</article>)}</div>
       </section>
 
       <section className="bg-deep py-24 text-primary-foreground lg:py-28"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="grid gap-12 lg:grid-cols-[.85fr_1.15fr]"><div><p className="text-sm font-bold uppercase text-primary">Why Rehoboth</p><h2 className="mt-4 text-4xl font-extrabold leading-tight">Built for Businesses That Want Results, Not Just a Website</h2></div><div className="grid gap-px overflow-hidden rounded-xl bg-primary-foreground/10 sm:grid-cols-2">{[
@@ -108,7 +119,7 @@ function HomePage() {
       <section id="about" className="py-24"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-3xl"><p className="text-sm font-bold uppercase text-primary">About Rehoboth</p><h2 className="mt-4 text-4xl font-extrabold">Why We Do This</h2><div className="mt-6 space-y-5 leading-8 text-muted-foreground"><p>Rehoboth InfoTech was founded on a simple belief: every business deserves the digital tools that let it compete and win — not just the ones that can afford a big-budget agency.</p><p>We work closely with business owners across Tanzania and East Africa to build websites and systems that don't just look professional, but actually bring in customers and simplify operations. Whether you're a small business launching your first website or an established company that needs a custom system to run more efficiently, we build with one goal in mind: your growth.</p></div></div></div></section>
 
       <section id="contact" className="bg-deep py-24 text-primary-foreground"><div className="mx-auto grid max-w-7xl gap-14 px-5 lg:grid-cols-[.85fr_1.15fr] lg:px-8"><div><p className="text-sm font-bold uppercase text-primary">Start a conversation</p><h2 className="mt-4 text-4xl font-extrabold leading-tight">Let's Build Something That Grows Your Business</h2><p className="mt-5 leading-7 text-primary-foreground/70">Tell us about your business and what you're looking to achieve — we'll get back to you with a plan, not just a quote.</p><div className="mt-9 space-y-4 text-sm"><p className="flex items-center gap-3"><MapPin className="text-coral" /> Dar es Salaam, Tanzania</p><p className="flex items-center gap-3"><Phone className="text-coral" /> +255 742 898 915</p><p className="flex items-center gap-3"><Mail className="text-coral" /> Rehobothtechtz@gmail.com</p><a className="flex items-center gap-3" href="https://wa.me/255742898915" target="_blank" rel="noreferrer"><MessageCircle className="text-coral" /> Chat with us on WhatsApp</a></div></div>
-          <form onSubmit={submitLead} className="rounded-xl bg-background p-6 text-foreground shadow-soft sm:p-8"><div className="grid gap-5 sm:grid-cols-2"><Field label="Name" name="name" /><Field label="Business Name" name="business_name" /><Field label="Email" name="email" type="email" /><Field label="Phone Number" name="phone" type="tel" /></div><label className="mt-5 block text-sm font-bold">Service Interested In<select name="service_interest" required className={`${fieldClass} mt-2`}><option value="">Select a service</option>{[...services.map(s=>s.title),"Not sure yet"].map(s=><option key={s}>{s}</option>)}</select></label><label className="mt-5 block text-sm font-bold">Message<textarea name="message" required minLength={10} maxLength={2000} rows={5} className={`${fieldClass} mt-2 resize-none`} placeholder="Tell us what you want to achieve..." /></label><button type="submit" disabled={status === "sending"} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-coral px-6 py-4 font-bold text-coral-foreground transition hover:-translate-y-0.5 disabled:opacity-60">{status === "sending" ? "Sending..." : "Get a Free Consultation"}<ArrowRight size={18} /></button>{status === "sent" && <p role="status" className="mt-4 text-center text-sm font-bold text-primary">Thank you — your enquiry has been received.</p>}{status === "invalid" && <p role="alert" className="mt-4 text-center text-sm font-bold text-destructive">Please check every field and try again.</p>}{status === "failed" && <p role="alert" className="mt-4 text-center text-sm font-bold text-destructive">We couldn't send your enquiry. Please try again, or <a className="underline" href="https://wa.me/255742898915" target="_blank" rel="noreferrer">message us on WhatsApp</a>.</p>}</form>
+          <form onSubmit={submitLead} className="rounded-xl bg-background p-6 text-foreground shadow-soft sm:p-8"><div className="grid gap-5 sm:grid-cols-2"><Field label="Name" name="name" /><Field label="Business Name" name="business_name" /><Field label="Email" name="email" type="email" /><Field label="Phone Number" name="phone" type="tel" /></div><label className="mt-5 block text-sm font-bold">Service Interested In<select name="service_interest" required value={service} onChange={(e) => setService(e.target.value)} className={`${fieldClass} mt-2`}><option value="">Select a service</option>{[...services.map(s=>s.title),"Not sure yet"].map(s=><option key={s}>{s}</option>)}</select></label>{paidService && <p className="mt-2 text-sm text-muted-foreground">{service} is a paid service. We'll confirm the price with you before any work starts.</p>}<label className="mt-5 block text-sm font-bold">Message<textarea name="message" required minLength={10} maxLength={2000} rows={5} className={`${fieldClass} mt-2 resize-none`} placeholder="Tell us what you want to achieve..." /></label><button type="submit" disabled={status === "sending"} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-coral px-6 py-4 font-bold text-coral-foreground transition hover:-translate-y-0.5 disabled:opacity-60">{status === "sending" ? "Sending..." : paidService ? "Send Enquiry" : "Get a Free Consultation"}<ArrowRight size={18} /></button>{status === "sent" && <p role="status" className="mt-4 text-center text-sm font-bold text-primary">Thank you — your enquiry has been received.</p>}{status === "invalid" && <p role="alert" className="mt-4 text-center text-sm font-bold text-destructive">Please check every field and try again.</p>}{status === "failed" && <p role="alert" className="mt-4 text-center text-sm font-bold text-destructive">We couldn't send your enquiry. Please try again, or <a className="underline" href="https://wa.me/255742898915" target="_blank" rel="noreferrer">message us on WhatsApp</a>.</p>}</form>
         </div></section>
     </main>
     <Footer />
