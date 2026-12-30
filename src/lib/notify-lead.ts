@@ -20,11 +20,11 @@ export const notifyNewLead = createServerFn({ method: "POST" })
         to: NOTIFY_EMAIL,
         from: FROM_EMAIL,
         reply_to: data.email,
-        subject: `New free consultation request — ${data.business_name}`,
+        subject: `New enquiry — ${data.business_name}`,
         purpose: "transactional",
         idempotency_key: `lead-${data.email}-${Date.now()}`,
         text: [
-          `New free consultation request from the Rehoboth InfoTech website.`,
+          `New enquiry from the Rehoboth InfoTech website.`,
           ``,
           `Name: ${data.name}`,
           `Business: ${data.business_name}`,
@@ -36,7 +36,7 @@ export const notifyNewLead = createServerFn({ method: "POST" })
           data.message,
         ].join("\n"),
         html: `
-          <h2>New free consultation request</h2>
+          <h2>New enquiry</h2>
           <p><strong>Name:</strong> ${escapeHtml(data.name)}</p>
           <p><strong>Business:</strong> ${escapeHtml(data.business_name)}</p>
           <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>

@@ -83,6 +83,10 @@ const steps = [
 
 const faqs = [
   {
+    q: "How much does it cost?",
+    a: "AI Solutions is a paid service. The price depends on the task, the tools involved, and how much needs to be connected. We agree on the scope and price with you before any work starts.",
+  },
+  {
     q: "Will AI replace my staff?",
     a: "That isn't the goal. We use AI for repetitive work, so your people have more time for customers and for decisions that need human judgement.",
   },
@@ -115,6 +119,8 @@ function AiSolutionsPage() {
       steps={steps}
       faqs={faqs}
       closing="Tell us which task takes too much of your time"
+      closingText="We'll reply with the scope and price before any work starts."
+      cta={{ label: "Request a Quote", href: "/?service=AI+Solutions#contact" }}
     >
       <article className="rounded-xl bg-deep p-8 text-primary-foreground sm:p-10">
         <p className="text-sm font-bold uppercase text-sky-soft">How we use AI</p>
@@ -130,7 +136,8 @@ function AiSolutionsPage() {
         </p>
         <h2 className="mt-4 text-3xl font-extrabold">Begin with AI Consultation</h2>
         <p className="mt-4 leading-7 text-muted-foreground">
-          We look at how you work and tell you honestly where AI is worth it and where it isn't.
+          In a paid session, we look at how you work and tell you honestly where AI is worth it and
+          where it isn't.
         </p>
         <Link
           to="/services/ai-consultation"

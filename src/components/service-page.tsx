@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
 import { ArrowRight, Check, ChevronRight, MessageCircle, type LucideIcon } from "lucide-react";
 
-import { Footer, SectionHeading, SiteHeader, WhatsAppButton } from "@/components/site-layout";
+import {
+  DEFAULT_CTA,
+  Footer,
+  SectionHeading,
+  SiteHeader,
+  WhatsAppButton,
+  type Cta,
+} from "@/components/site-layout";
 
 interface ServicePageProps {
   name: string;
@@ -16,6 +23,9 @@ interface ServicePageProps {
   steps: { title: string; text: string }[];
   faqs: { q: string; a: string }[];
   closing: string;
+  closingText?: string;
+  /** Main button. Paid services set their own so they are not advertised as free. */
+  cta?: Cta;
   /** Two highlight cards shown side by side between the steps and the questions. */
   children: ReactNode;
 }
@@ -47,13 +57,15 @@ export function ServicePage({
   steps,
   faqs,
   closing,
+  closingText = "We'll get back to you with a plan, not just a quote.",
+  cta = DEFAULT_CTA,
   children,
 }: ServicePageProps) {
   const whatsapp = `https://wa.me/255742898915?text=${encodeURIComponent(whatsappMessage)}`;
 
   return (
     <div className="overflow-x-hidden bg-background text-foreground">
-      <SiteHeader solid />
+      <SiteHeader solid cta={cta} />
       <main>
         <section className="bg-deep pb-20 pt-32 text-primary-foreground lg:pb-28 lg:pt-40">
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 lg:grid-cols-[1.1fr_.9fr] lg:px-8">
@@ -74,10 +86,10 @@ export function ServicePage({
               <p className="mt-6 max-w-2xl text-lg leading-8 text-primary-foreground/75">{intro}</p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <a
-                  href="/#contact"
+                  href={cta.href}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-coral px-6 py-4 font-bold text-coral-foreground transition hover:-translate-y-1"
                 >
-                  Get a Free Consultation <ArrowRight size={18} />
+                  {cta.label} <ArrowRight size={18} />
                 </a>
                 <a
                   href={whatsapp}
@@ -156,15 +168,13 @@ export function ServicePage({
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 lg:flex-row lg:items-center lg:px-8">
             <div className="max-w-2xl">
               <h2 className="text-3xl font-extrabold">{closing}</h2>
-              <p className="mt-3 leading-7 text-primary-foreground/75">
-                We'll get back to you with a plan, not just a quote.
-              </p>
+              <p className="mt-3 leading-7 text-primary-foreground/75">{closingText}</p>
             </div>
             <a
-              href="/#contact"
+              href={cta.href}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-coral px-6 py-4 font-bold text-coral-foreground transition hover:-translate-y-1"
             >
-              Get a Free Consultation <ArrowRight size={18} />
+              {cta.label} <ArrowRight size={18} />
             </a>
           </div>
         </section>

@@ -18,8 +18,11 @@ function Logo({ dark = false }: { dark?: boolean }) {
   return <a href="/#home" className={`flex items-center gap-2 font-extrabold ${dark ? "text-primary-foreground" : "text-foreground"}`}><span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">R</span><span>Rehoboth <span className="text-primary">InfoTech</span></span></a>;
 }
 
+export type Cta = { label: string; href: string };
+export const DEFAULT_CTA: Cta = { label: "Get a Free Consultation", href: "/#contact" };
+
 /** `solid` keeps the bar filled from the top, for pages without a dark hero behind it. */
-export function SiteHeader({ solid = false }: { solid?: boolean }) {
+export function SiteHeader({ solid = false, cta = DEFAULT_CTA }: { solid?: boolean; cta?: Cta }) {
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const filled = solid || scrolled;
@@ -33,7 +36,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all ${filled ? "border-b border-border bg-background/95 shadow-sm backdrop-blur" : "bg-transparent"}`}>
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8"><Logo dark={!filled} />
-        <nav className="hidden items-center gap-7 lg:flex">{nav.map((item) => <a key={item} href={`/#${item.toLowerCase()}`} className="text-sm font-semibold text-muted-foreground transition hover:text-primary">{item}</a>)}<a href="/#contact" className="rounded-lg bg-coral px-5 py-3 text-sm font-bold text-coral-foreground shadow-soft transition hover:-translate-y-0.5">Get a Free Consultation</a></nav>
+        <nav className="hidden items-center gap-7 lg:flex">{nav.map((item) => <a key={item} href={`/#${item.toLowerCase()}`} className="text-sm font-semibold text-muted-foreground transition hover:text-primary">{item}</a>)}<a href={cta.href} className="rounded-lg bg-coral px-5 py-3 text-sm font-bold text-coral-foreground shadow-soft transition hover:-translate-y-0.5">{cta.label}</a></nav>
         <button type="button" aria-label="Toggle menu" onClick={() => setMenu(!menu)} className="grid size-10 place-items-center rounded-lg border border-border bg-background lg:hidden">{menu ? <X /> : <Menu />}</button>
       </div>
       {menu && <nav className="border-t border-border bg-background px-5 py-5 lg:hidden">{nav.map((item) => <a key={item} href={`/#${item.toLowerCase()}`} onClick={() => setMenu(false)} className="block border-b border-border py-3 font-semibold">{item}</a>)}</nav>}

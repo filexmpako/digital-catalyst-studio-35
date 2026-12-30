@@ -83,6 +83,10 @@ const steps = [
 
 const faqs = [
   {
+    q: "How much does it cost?",
+    a: "AI Consultation is a paid service. The fee depends on the help you need, and we confirm it with you before you commit.",
+  },
+  {
     q: "Do I need technical knowledge?",
     a: "No. You know your business and we explain the technology in plain language.",
   },
@@ -115,6 +119,8 @@ function AiConsultationPage() {
       steps={steps}
       faqs={faqs}
       closing="Bring us your questions about AI"
+      closingText="We'll reply with the consultation fee and available times."
+      cta={{ label: "Book an AI Consultation", href: "/?service=AI+Consultation#contact" }}
     >
       <article className="rounded-xl bg-deep p-8 text-primary-foreground sm:p-10">
         <p className="text-sm font-bold uppercase text-sky-soft">What you leave with</p>
