@@ -5,9 +5,9 @@ import {
   Mail, MapPin, MessageCircle, Phone,
   Search, ShieldCheck, Sparkles, Timer, Zap,
 } from "lucide-react";
-import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { Footer, SectionHeading, SiteHeader, WhatsAppButton } from "@/components/site-layout";
+import { leadSchema } from "@/lib/lead-schema";
 import { notifyNewLead } from "@/lib/notify-lead";
 
 export const Route = createFileRoute("/")({
@@ -47,7 +47,7 @@ const fieldClass = "w-full rounded-lg border border-border bg-background px-4 py
 function HomePage() {
   const [filter, setFilter] = useState("All");
   const [projects, setProjects] = useState(projectsFallback);
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "invalid" | "failed">("idle");
 
   useEffect(() => {
     supabase.from("portfolio_projects").select("id,business_name,category,project_type,result,image_label,project_url").order("display_order").then(({ data }) => { if (data?.length) setProjects(data); });
@@ -55,13 +55,14 @@ function HomePage() {
 
   async function submitLead(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setStatus("sending");
-    const form = new FormData(event.currentTarget);
-    const schema = z.object({ name: z.string().trim().min(2).max(100), business_name: z.string().trim().min(2).max(150), email: z.string().trim().email().max(255), phone: z.string().trim().min(7).max(30), service_interest: z.enum(["Website Design & Development", "Custom Systems & Software", "Digital Visibility & SEO", "Business Automation Tools", "Maintenance & Support Plans", "Not sure yet"]), message: z.string().trim().min(10).max(2000) });
-    const parsed = schema.safeParse(Object.fromEntries(form));
-    if (!parsed.success) { setStatus("error"); return; }
+    // React clears event.currentTarget once the handler awaits, so keep the element.
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    const parsed = leadSchema.safeParse(Object.fromEntries(form));
+    if (!parsed.success) { setStatus("invalid"); return; }
     const { error } = await supabase.from("contact_leads").insert(parsed.data);
-    if (error) { setStatus("error"); return; }
-    setStatus("sent"); event.currentTarget.reset();
+    if (error) { console.error("[contact] could not save lead", error); setStatus("failed"); return; }
+    setStatus("sent"); formElement.reset();
     notifyNewLead({ data: parsed.data }).catch((err) => console.error("[lead-notify] failed to send notification email", err));
   }
 
@@ -107,7 +108,7 @@ function HomePage() {
       <section id="about" className="py-24"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-3xl"><p className="text-sm font-bold uppercase text-primary">About Rehoboth</p><h2 className="mt-4 text-4xl font-extrabold">Why We Do This</h2><div className="mt-6 space-y-5 leading-8 text-muted-foreground"><p>Rehoboth InfoTech was founded on a simple belief: every business deserves the digital tools that let it compete and win — not just the ones that can afford a big-budget agency.</p><p>We work closely with business owners across Tanzania and East Africa to build websites and systems that don't just look professional, but actually bring in customers and simplify operations. Whether you're a small business launching your first website or an established company that needs a custom system to run more efficiently, we build with one goal in mind: your growth.</p></div></div></div></section>
 
       <section id="contact" className="bg-deep py-24 text-primary-foreground"><div className="mx-auto grid max-w-7xl gap-14 px-5 lg:grid-cols-[.85fr_1.15fr] lg:px-8"><div><p className="text-sm font-bold uppercase text-primary">Start a conversation</p><h2 className="mt-4 text-4xl font-extrabold leading-tight">Let's Build Something That Grows Your Business</h2><p className="mt-5 leading-7 text-primary-foreground/70">Tell us about your business and what you're looking to achieve — we'll get back to you with a plan, not just a quote.</p><div className="mt-9 space-y-4 text-sm"><p className="flex items-center gap-3"><MapPin className="text-coral" /> Dar es Salaam, Tanzania</p><p className="flex items-center gap-3"><Phone className="text-coral" /> +255 742 898 915</p><p className="flex items-center gap-3"><Mail className="text-coral" /> Rehobothtechtz@gmail.com</p><a className="flex items-center gap-3" href="https://wa.me/255742898915" target="_blank" rel="noreferrer"><MessageCircle className="text-coral" /> Chat with us on WhatsApp</a></div></div>
-          <form onSubmit={submitLead} className="rounded-xl bg-background p-6 text-foreground shadow-soft sm:p-8"><div className="grid gap-5 sm:grid-cols-2"><Field label="Name" name="name" /><Field label="Business Name" name="business_name" /><Field label="Email" name="email" type="email" /><Field label="Phone Number" name="phone" type="tel" /></div><label className="mt-5 block text-sm font-bold">Service Interested In<select name="service_interest" required className={`${fieldClass} mt-2`}><option value="">Select a service</option>{[...services.map(s=>s.title),"Not sure yet"].map(s=><option key={s}>{s}</option>)}</select></label><label className="mt-5 block text-sm font-bold">Message<textarea name="message" required minLength={10} maxLength={2000} rows={5} className={`${fieldClass} mt-2 resize-none`} placeholder="Tell us what you want to achieve..." /></label><button type="submit" disabled={status === "sending"} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-coral px-6 py-4 font-bold text-coral-foreground transition hover:-translate-y-0.5 disabled:opacity-60">{status === "sending" ? "Sending..." : "Get a Free Consultation"}<ArrowRight size={18} /></button>{status === "sent" && <p role="status" className="mt-4 text-center text-sm font-bold text-primary">Thank you — your enquiry has been received.</p>}{status === "error" && <p role="alert" className="mt-4 text-center text-sm font-bold text-destructive">Please check every field and try again.</p>}</form>
+          <form onSubmit={submitLead} className="rounded-xl bg-background p-6 text-foreground shadow-soft sm:p-8"><div className="grid gap-5 sm:grid-cols-2"><Field label="Name" name="name" /><Field label="Business Name" name="business_name" /><Field label="Email" name="email" type="email" /><Field label="Phone Number" name="phone" type="tel" /></div><label className="mt-5 block text-sm font-bold">Service Interested In<select name="service_interest" required className={`${fieldClass} mt-2`}><option value="">Select a service</option>{[...services.map(s=>s.title),"Not sure yet"].map(s=><option key={s}>{s}</option>)}</select></label><label className="mt-5 block text-sm font-bold">Message<textarea name="message" required minLength={10} maxLength={2000} rows={5} className={`${fieldClass} mt-2 resize-none`} placeholder="Tell us what you want to achieve..." /></label><button type="submit" disabled={status === "sending"} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-coral px-6 py-4 font-bold text-coral-foreground transition hover:-translate-y-0.5 disabled:opacity-60">{status === "sending" ? "Sending..." : "Get a Free Consultation"}<ArrowRight size={18} /></button>{status === "sent" && <p role="status" className="mt-4 text-center text-sm font-bold text-primary">Thank you — your enquiry has been received.</p>}{status === "invalid" && <p role="alert" className="mt-4 text-center text-sm font-bold text-destructive">Please check every field and try again.</p>}{status === "failed" && <p role="alert" className="mt-4 text-center text-sm font-bold text-destructive">We couldn't send your enquiry. Please try again, or <a className="underline" href="https://wa.me/255742898915" target="_blank" rel="noreferrer">message us on WhatsApp</a>.</p>}</form>
         </div></section>
     </main>
     <Footer />
