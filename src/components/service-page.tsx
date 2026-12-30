@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight, Check, ChevronRight, MessageCircle, type LucideIcon } from "lucide-react";
 
+import { useSiteSettings, whatsappLink } from "@/lib/site-settings";
 import {
   DEFAULT_CTA,
   Footer,
@@ -61,7 +62,7 @@ export function ServicePage({
   cta = DEFAULT_CTA,
   children,
 }: ServicePageProps) {
-  const whatsapp = `https://wa.me/255742898915?text=${encodeURIComponent(whatsappMessage)}`;
+  const whatsapp = whatsappLink(useSiteSettings().whatsapp, whatsappMessage);
 
   return (
     <div className="overflow-x-hidden bg-background text-foreground">
@@ -180,7 +181,7 @@ export function ServicePage({
         </section>
       </main>
       <Footer />
-      <WhatsAppButton href={whatsapp} />
+      <WhatsAppButton message={whatsappMessage} />
     </div>
   );
 }

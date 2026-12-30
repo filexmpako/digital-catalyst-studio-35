@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { useSiteSettings } from "@/lib/site-settings";
 import { ServicePage, serviceHead } from "@/components/service-page";
 
 export const Route = createFileRoute("/services/ai-consultation")({
@@ -83,10 +84,6 @@ const steps = [
 
 const faqs = [
   {
-    q: "How much does it cost?",
-    a: "AI Consultation is a paid service. The fee depends on the help you need, and we confirm it with you before you commit.",
-  },
-  {
     q: "Do I need technical knowledge?",
     a: "No. You know your business and we explain the technology in plain language.",
   },
@@ -101,6 +98,14 @@ const faqs = [
 ];
 
 function AiConsultationPage() {
+  const { ai_consultation_price: price } = useSiteSettings();
+  const costFaq = {
+    q: "How much does it cost?",
+    a: price
+      ? `AI Consultation is a paid service, priced at ${price}. We confirm the scope with you before any work starts.`
+      : "AI Consultation is a paid service. The fee depends on the help you need, and we confirm it with you before you commit.",
+  };
+
   return (
     <ServicePage
       name="AI Consultation"
@@ -117,7 +122,7 @@ function AiConsultationPage() {
       offerings={offerings}
       stepsTitle="From questions to a clear plan"
       steps={steps}
-      faqs={faqs}
+      faqs={[costFaq, ...faqs]}
       closing="Bring us your questions about AI"
       closingText="We'll reply with the consultation fee and available times."
       cta={{ label: "Book an AI Consultation", href: "/?service=AI+Consultation#contact" }}

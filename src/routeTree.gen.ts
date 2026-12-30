@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ServicesAiConsultationRouteImport } from './routes/services.ai-consultation'
 import { Route as ServicesAiSolutionsRouteImport } from './routes/services.ai-solutions'
 import { Route as ServicesSystemDevelopmentRouteImport } from './routes/services.system-development'
@@ -17,6 +18,11 @@ import { Route as ServicesSystemDevelopmentRouteImport } from './routes/services
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesAiConsultationRoute = ServicesAiConsultationRouteImport.update({
@@ -38,12 +44,14 @@ const ServicesSystemDevelopmentRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/services/ai-consultation': typeof ServicesAiConsultationRoute
   '/services/ai-solutions': typeof ServicesAiSolutionsRoute
   '/services/system-development': typeof ServicesSystemDevelopmentRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/services/ai-consultation': typeof ServicesAiConsultationRoute
   '/services/ai-solutions': typeof ServicesAiSolutionsRoute
   '/services/system-development': typeof ServicesSystemDevelopmentRoute
@@ -51,6 +59,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/services/ai-consultation': typeof ServicesAiConsultationRoute
   '/services/ai-solutions': typeof ServicesAiSolutionsRoute
   '/services/system-development': typeof ServicesSystemDevelopmentRoute
@@ -59,18 +68,21 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/services/ai-consultation'
     | '/services/ai-solutions'
     | '/services/system-development'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/services/ai-consultation'
     | '/services/ai-solutions'
     | '/services/system-development'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/services/ai-consultation'
     | '/services/ai-solutions'
     | '/services/system-development'
@@ -78,6 +90,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   ServicesAiConsultationRoute: typeof ServicesAiConsultationRoute
   ServicesAiSolutionsRoute: typeof ServicesAiSolutionsRoute
   ServicesSystemDevelopmentRoute: typeof ServicesSystemDevelopmentRoute
@@ -90,6 +103,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/ai-consultation': {
@@ -118,6 +138,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   ServicesAiConsultationRoute: ServicesAiConsultationRoute,
   ServicesAiSolutionsRoute: ServicesAiSolutionsRoute,
   ServicesSystemDevelopmentRoute: ServicesSystemDevelopmentRoute,
