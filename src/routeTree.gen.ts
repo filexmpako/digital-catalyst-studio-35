@@ -10,11 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ServicesAiConsultationRouteImport } from './routes/services.ai-consultation'
+import { Route as ServicesAiSolutionsRouteImport } from './routes/services.ai-solutions'
 import { Route as ServicesSystemDevelopmentRouteImport } from './routes/services.system-development'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesAiConsultationRoute = ServicesAiConsultationRouteImport.update({
+  id: '/services/ai-consultation',
+  path: '/services/ai-consultation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesAiSolutionsRoute = ServicesAiSolutionsRouteImport.update({
+  id: '/services/ai-solutions',
+  path: '/services/ai-solutions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesSystemDevelopmentRoute =
@@ -26,27 +38,48 @@ const ServicesSystemDevelopmentRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/services/ai-consultation': typeof ServicesAiConsultationRoute
+  '/services/ai-solutions': typeof ServicesAiSolutionsRoute
   '/services/system-development': typeof ServicesSystemDevelopmentRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/services/ai-consultation': typeof ServicesAiConsultationRoute
+  '/services/ai-solutions': typeof ServicesAiSolutionsRoute
   '/services/system-development': typeof ServicesSystemDevelopmentRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/services/ai-consultation': typeof ServicesAiConsultationRoute
+  '/services/ai-solutions': typeof ServicesAiSolutionsRoute
   '/services/system-development': typeof ServicesSystemDevelopmentRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/services/system-development'
+  fullPaths:
+    | '/'
+    | '/services/ai-consultation'
+    | '/services/ai-solutions'
+    | '/services/system-development'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/services/system-development'
-  id: '__root__' | '/' | '/services/system-development'
+  to:
+    | '/'
+    | '/services/ai-consultation'
+    | '/services/ai-solutions'
+    | '/services/system-development'
+  id:
+    | '__root__'
+    | '/'
+    | '/services/ai-consultation'
+    | '/services/ai-solutions'
+    | '/services/system-development'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ServicesAiConsultationRoute: typeof ServicesAiConsultationRoute
+  ServicesAiSolutionsRoute: typeof ServicesAiSolutionsRoute
   ServicesSystemDevelopmentRoute: typeof ServicesSystemDevelopmentRoute
 }
 
@@ -57,6 +90,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/ai-consultation': {
+      id: '/services/ai-consultation'
+      path: '/services/ai-consultation'
+      fullPath: '/services/ai-consultation'
+      preLoaderRoute: typeof ServicesAiConsultationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/ai-solutions': {
+      id: '/services/ai-solutions'
+      path: '/services/ai-solutions'
+      fullPath: '/services/ai-solutions'
+      preLoaderRoute: typeof ServicesAiSolutionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/system-development': {
@@ -71,6 +118,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ServicesAiConsultationRoute: ServicesAiConsultationRoute,
+  ServicesAiSolutionsRoute: ServicesAiSolutionsRoute,
   ServicesSystemDevelopmentRoute: ServicesSystemDevelopmentRoute,
 }
 export const routeTree = rootRouteImport

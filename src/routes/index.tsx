@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  ArrowRight, BarChart3, Bot, Check, ChevronRight, Code2, Globe2,
+  ArrowRight, BarChart3, Bot, BrainCircuit, Check, ChevronRight, Code2, Globe2, Lightbulb,
   Mail, MapPin, MessageCircle, Phone,
   Search, ShieldCheck, Sparkles, Timer, Zap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Footer, SectionHeading, SiteHeader, WhatsAppButton } from "@/components/site-layout";
 import { leadSchema } from "@/lib/lead-schema";
+import { saveLead } from "@/lib/save-lead";
 import { notifyNewLead } from "@/lib/notify-lead";
 
 export const Route = createFileRoute("/")({
@@ -26,12 +27,16 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const services: { icon: typeof Globe2; title: string; text: string; page?: "/services/system-development" }[] = [
+type ServicePath = "/services/system-development" | "/services/ai-solutions" | "/services/ai-consultation";
+
+const services: { icon: typeof Globe2; title: string; text: string; page?: ServicePath }[] = [
   { icon: Globe2, title: "Website Design & Development", text: "A fast, professional website that makes the right first impression — built to convert visitors into customers, not just look good." },
   { icon: Code2, title: "Custom Systems & Software", page: "/services/system-development", text: "Booking systems, dashboards, POS, and CRM tools built around how your business actually works — so you spend less time on admin and more time growing." },
   { icon: Search, title: "Digital Visibility & SEO", text: "Being online isn't enough if no one can find you. We help your business show up on Google when customers are searching for what you offer." },
   { icon: Bot, title: "Business Automation Tools", text: "Automate payments, inventory tracking, and customer follow-ups — cut manual work and reduce costly mistakes." },
   { icon: ShieldCheck, title: "Maintenance & Support Plans", text: "Your website and systems stay fast, secure, and up to date — with a team on call when you need changes or run into issues." },
+  { icon: BrainCircuit, title: "AI Solutions", page: "/services/ai-solutions", text: "Chat assistants, document processing, and smart reports that handle repetitive work — so your team can focus on customers." },
+  { icon: Lightbulb, title: "AI Consultation", page: "/services/ai-consultation", text: "Not sure where AI fits in your business? Get clear, practical advice on what is worth doing, what isn't, and where to start." },
 ];
 
 type Project = { id: string; business_name: string; category: string; project_type: string; result: string; image_label: string; project_url?: string | null };
@@ -60,7 +65,7 @@ function HomePage() {
     const form = new FormData(formElement);
     const parsed = leadSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) { setStatus("invalid"); return; }
-    const { error } = await supabase.from("contact_leads").insert(parsed.data);
+    const { error } = await saveLead(parsed.data);
     if (error) { console.error("[contact] could not save lead", error); setStatus("failed"); return; }
     setStatus("sent"); formElement.reset();
     notifyNewLead({ data: parsed.data }).catch((err) => console.error("[lead-notify] failed to send notification email", err));
@@ -85,7 +90,7 @@ function HomePage() {
       </section>
 
       <section id="services" className="py-24 lg:py-32"><SectionHeading kicker="What we build" title="Everything Your Business Needs to Win Online" text="From your first website to the systems that run your operations — we build the digital foundation that turns visibility into revenue." />
-        <div className="mx-auto mt-14 grid max-w-7xl gap-5 px-5 md:grid-cols-2 lg:grid-cols-6 lg:px-8">{services.map((s, i) => <article key={s.title} className={`group rounded-xl border p-7 shadow-soft transition hover:-translate-y-1 ${i % 2 ? "border-coral/25 bg-gradient-to-br from-coral/[0.07] to-card hover:border-coral/60" : "border-primary/25 bg-gradient-to-br from-primary/[0.07] to-card hover:border-primary/60"} ${i < 2 ? "lg:col-span-3" : "lg:col-span-2"}`}><div className={`mb-6 grid size-12 place-items-center rounded-lg ${i % 2 ? "bg-coral/10 text-coral" : "bg-primary/10 text-primary"}`}><s.icon /></div><h3 className="text-xl font-extrabold">{s.title}</h3><p className="mt-3 leading-7 text-muted-foreground">{s.text}</p>{s.page ? <Link to={s.page} aria-label={`Learn more about ${s.title}`} className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></Link> : <a href="#contact" className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></a>}</article>)}</div>
+        <div className="mx-auto mt-14 grid max-w-7xl gap-5 px-5 md:grid-cols-2 lg:grid-cols-6 lg:px-8">{services.map((s, i) => <article key={s.title} className={`group rounded-xl border p-7 shadow-soft transition hover:-translate-y-1 ${i % 2 ? "border-coral/25 bg-gradient-to-br from-coral/[0.07] to-card hover:border-coral/60" : "border-primary/25 bg-gradient-to-br from-primary/[0.07] to-card hover:border-primary/60"} ${i < 2 || i > 4 ? "lg:col-span-3" : "lg:col-span-2"} ${i === services.length - 1 && i % 2 === 0 ? "md:col-span-2" : ""}`}><div className={`mb-6 grid size-12 place-items-center rounded-lg ${i % 2 ? "bg-coral/10 text-coral" : "bg-primary/10 text-primary"}`}><s.icon /></div><h3 className="text-xl font-extrabold">{s.title}</h3><p className="mt-3 leading-7 text-muted-foreground">{s.text}</p>{s.page ? <Link to={s.page} aria-label={`Learn more about ${s.title}`} className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></Link> : <a href="#contact" className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></a>}</article>)}</div>
       </section>
 
       <section className="bg-deep py-24 text-primary-foreground lg:py-28"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="grid gap-12 lg:grid-cols-[.85fr_1.15fr]"><div><p className="text-sm font-bold uppercase text-primary">Why Rehoboth</p><h2 className="mt-4 text-4xl font-extrabold leading-tight">Built for Businesses That Want Results, Not Just a Website</h2></div><div className="grid gap-px overflow-hidden rounded-xl bg-primary-foreground/10 sm:grid-cols-2">{[
