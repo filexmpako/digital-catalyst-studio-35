@@ -1,12 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  ArrowRight, BarChart3, Bot, Check, ChevronRight, Code2, Globe2, Instagram,
-  Mail, MapPin, Menu, MessageCircle, Phone,
-  Search, ShieldCheck, Sparkles, Timer, X, Zap,
+  ArrowRight, BarChart3, Bot, Check, ChevronRight, Code2, Globe2,
+  Mail, MapPin, MessageCircle, Phone,
+  Search, ShieldCheck, Sparkles, Timer, Zap,
 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { Footer, SectionHeading, SiteHeader, WhatsAppButton } from "@/components/site-layout";
 import { notifyNewLead } from "@/lib/notify-lead";
 
 export const Route = createFileRoute("/")({
@@ -25,9 +26,9 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const services = [
+const services: { icon: typeof Globe2; title: string; text: string; page?: "/services/system-development" }[] = [
   { icon: Globe2, title: "Website Design & Development", text: "A fast, professional website that makes the right first impression — built to convert visitors into customers, not just look good." },
-  { icon: Code2, title: "Custom Systems & Software", text: "Booking systems, dashboards, POS, and CRM tools built around how your business actually works — so you spend less time on admin and more time growing." },
+  { icon: Code2, title: "Custom Systems & Software", page: "/services/system-development", text: "Booking systems, dashboards, POS, and CRM tools built around how your business actually works — so you spend less time on admin and more time growing." },
   { icon: Search, title: "Digital Visibility & SEO", text: "Being online isn't enough if no one can find you. We help your business show up on Google when customers are searching for what you offer." },
   { icon: Bot, title: "Business Automation Tools", text: "Automate payments, inventory tracking, and customer follow-ups — cut manual work and reduce costly mistakes." },
   { icon: ShieldCheck, title: "Maintenance & Support Plans", text: "Your website and systems stay fast, secure, and up to date — with a team on call when you need changes or run into issues." },
@@ -41,25 +42,15 @@ const projectsFallback: Project[] = [
   { id: "3", business_name: "Zuri Home Market — Sample Project", category: "E-commerce", project_type: "E-commerce Platform", result: "Launched an online store enabling sales beyond their physical location.", image_label: "Sample online shop interface", project_url: null },
 ];
 
-const nav = ["Services", "Portfolio", "Pricing", "About", "Contact"];
 const fieldClass = "w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15";
 
-function Logo({ dark = false }: { dark?: boolean }) {
-  return <a href="#home" className={`flex items-center gap-2 font-extrabold ${dark ? "text-primary-foreground" : "text-foreground"}`}><span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">R</span><span>Rehoboth <span className="text-primary">InfoTech</span></span></a>;
-}
-
 function HomePage() {
-  const [menu, setMenu] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [filter, setFilter] = useState("All");
   const [projects, setProjects] = useState(projectsFallback);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
     supabase.from("portfolio_projects").select("id,business_name,category,project_type,result,image_label,project_url").order("display_order").then(({ data }) => { if (data?.length) setProjects(data); });
-    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   async function submitLead(event: FormEvent<HTMLFormElement>) {
@@ -76,13 +67,7 @@ function HomePage() {
 
   const visibleProjects = filter === "All" ? projects : projects.filter((p) => p.category === filter);
   return <div className="overflow-x-hidden bg-background text-foreground">
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all ${scrolled ? "border-b border-border bg-background/95 shadow-sm backdrop-blur" : "bg-transparent"}`}>
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8"><Logo dark={!scrolled} />
-        <nav className="hidden items-center gap-7 lg:flex">{nav.map((item) => <a key={item} href={`#${item.toLowerCase()}`} className="text-sm font-semibold text-muted-foreground transition hover:text-primary">{item}</a>)}<a href="#contact" className="rounded-lg bg-coral px-5 py-3 text-sm font-bold text-coral-foreground shadow-soft transition hover:-translate-y-0.5">Get a Free Consultation</a></nav>
-        <button type="button" aria-label="Toggle menu" onClick={() => setMenu(!menu)} className="grid size-10 place-items-center rounded-lg border border-border bg-background lg:hidden">{menu ? <X /> : <Menu />}</button>
-      </div>
-      {menu && <nav className="border-t border-border bg-background px-5 py-5 lg:hidden">{nav.map((item) => <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenu(false)} className="block border-b border-border py-3 font-semibold">{item}</a>)}</nav>}
-    </header>
+    <SiteHeader />
 
     <main>
       <section id="home" className="relative min-h-[760px] bg-deep pt-32 text-primary-foreground">
@@ -99,7 +84,7 @@ function HomePage() {
       </section>
 
       <section id="services" className="py-24 lg:py-32"><SectionHeading kicker="What we build" title="Everything Your Business Needs to Win Online" text="From your first website to the systems that run your operations — we build the digital foundation that turns visibility into revenue." />
-        <div className="mx-auto mt-14 grid max-w-7xl gap-5 px-5 md:grid-cols-2 lg:grid-cols-6 lg:px-8">{services.map((s, i) => <article key={s.title} className={`group rounded-xl border p-7 shadow-soft transition hover:-translate-y-1 ${i % 2 ? "border-coral/25 bg-gradient-to-br from-coral/[0.07] to-card hover:border-coral/60" : "border-primary/25 bg-gradient-to-br from-primary/[0.07] to-card hover:border-primary/60"} ${i < 2 ? "lg:col-span-3" : "lg:col-span-2"}`}><div className={`mb-6 grid size-12 place-items-center rounded-lg ${i % 2 ? "bg-coral/10 text-coral" : "bg-primary/10 text-primary"}`}><s.icon /></div><h3 className="text-xl font-extrabold">{s.title}</h3><p className="mt-3 leading-7 text-muted-foreground">{s.text}</p><a href="#contact" className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></a></article>)}</div>
+        <div className="mx-auto mt-14 grid max-w-7xl gap-5 px-5 md:grid-cols-2 lg:grid-cols-6 lg:px-8">{services.map((s, i) => <article key={s.title} className={`group rounded-xl border p-7 shadow-soft transition hover:-translate-y-1 ${i % 2 ? "border-coral/25 bg-gradient-to-br from-coral/[0.07] to-card hover:border-coral/60" : "border-primary/25 bg-gradient-to-br from-primary/[0.07] to-card hover:border-primary/60"} ${i < 2 ? "lg:col-span-3" : "lg:col-span-2"}`}><div className={`mb-6 grid size-12 place-items-center rounded-lg ${i % 2 ? "bg-coral/10 text-coral" : "bg-primary/10 text-primary"}`}><s.icon /></div><h3 className="text-xl font-extrabold">{s.title}</h3><p className="mt-3 leading-7 text-muted-foreground">{s.text}</p>{s.page ? <Link to={s.page} aria-label={`Learn more about ${s.title}`} className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></Link> : <a href="#contact" className={`mt-6 inline-flex items-center gap-1 text-sm font-bold ${i % 2 ? "text-coral" : "text-primary"}`}>Learn More <ChevronRight size={16} /></a>}</article>)}</div>
       </section>
 
       <section className="bg-deep py-24 text-primary-foreground lg:py-28"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="grid gap-12 lg:grid-cols-[.85fr_1.15fr]"><div><p className="text-sm font-bold uppercase text-primary">Why Rehoboth</p><h2 className="mt-4 text-4xl font-extrabold leading-tight">Built for Businesses That Want Results, Not Just a Website</h2></div><div className="grid gap-px overflow-hidden rounded-xl bg-primary-foreground/10 sm:grid-cols-2">{[
@@ -126,14 +111,12 @@ function HomePage() {
         </div></section>
     </main>
     <Footer />
-    <a aria-label="Chat on WhatsApp" href="https://wa.me/255742898915" target="_blank" rel="noreferrer" className="fixed bottom-5 right-5 z-40 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-soft transition hover:scale-105"><MessageCircle /></a>
+    <WhatsAppButton />
   </div>;
 }
 
-function SectionHeading({ kicker, title, text, dark=false }: { kicker:string; title:string; text?:string; dark?:boolean }) { return <div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-3xl"><p className="text-sm font-bold uppercase text-primary">{kicker}</p><h2 className={`mt-4 text-4xl font-extrabold leading-tight ${dark ? "text-primary-foreground" : "text-foreground"}`}>{title}</h2>{text && <p className={`mt-5 max-w-2xl leading-7 ${dark ? "text-primary-foreground/65" : "text-muted-foreground"}`}>{text}</p>}</div></div>; }
 function Field({label,name,type="text"}:{label:string;name:string;type?:string}) { return <label className="block text-sm font-bold">{label}<input className={`${fieldClass} mt-2`} name={name} type={type} required maxLength={type === "email" ? 255 : 150} /></label>; }
 function DashboardVisual() { return <div className="animate-float relative mx-auto w-full max-w-lg"><div className="rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 p-4 shadow-2xl backdrop-blur"><div className="flex gap-1.5 border-b border-primary-foreground/10 pb-3"><i className="size-2 rounded-full bg-coral"/><i className="size-2 rounded-full bg-primary"/><i className="size-2 rounded-full bg-primary-foreground/30"/></div><div className="grid grid-cols-[90px_1fr] gap-4 pt-4"><div className="space-y-3 rounded-lg bg-primary-foreground/5 p-3">{[1,2,3,4].map(i=><div key={i} className="h-2 rounded bg-primary-foreground/15" />)}</div><div><div className="grid grid-cols-3 gap-3">{["+48%","3.2×","94%"].map(v=><div key={v} className="rounded-lg bg-primary-foreground/5 p-3 text-center text-sm font-extrabold text-coral">{v}</div>)}</div><div className="mt-4 flex h-40 items-end gap-2 rounded-lg bg-primary-foreground/5 p-4">{[35,55,42,75,62,92,78].map((h,i)=><span key={i} className="flex-1 rounded-t bg-primary" style={{height:`${h}%`}} />)}</div></div></div></div><div className="absolute -bottom-6 -left-6 rounded-lg bg-background p-4 text-foreground shadow-soft"><span className="flex items-center gap-2 text-sm font-bold"><Zap className="text-coral" size={18}/> Built to convert</span></div></div>; }
 function ProjectVisual({index,label}:{index:number;label:string}) { return <div role="img" aria-label={label} className="relative h-52 overflow-hidden bg-deep p-7"><div className="absolute right-5 top-5 size-20 rounded-full border border-primary/40"/><div className="h-full rounded-lg border border-primary-foreground/20 bg-background p-3 shadow-xl"><div className="h-3 w-1/3 rounded bg-border"/><div className="mt-4 grid h-28 grid-cols-3 gap-2"><div className="rounded bg-sky-soft"/><div className="col-span-2 rounded bg-secondary p-3"><div className="h-2 w-2/3 rounded bg-primary"/><div className="mt-3 h-2 rounded bg-border"/><div className="mt-2 h-2 w-4/5 rounded bg-border"/></div></div></div><span className="absolute bottom-3 right-4 text-5xl font-extrabold text-primary/25">0{index+1}</span></div>; }
 function ProjectCardBody({p,index}:{p:Project;index:number}) { const badge = p.category === "Systems" ? "bg-coral text-coral-foreground" : p.category === "E-commerce" ? "bg-deep text-primary-foreground" : "bg-primary text-primary-foreground"; return <><ProjectVisual index={index} label={p.image_label} /><div className="p-6"><span className={`rounded-full px-3 py-1 text-xs font-bold ${badge}`}>{p.category}</span><h3 className="mt-4 text-xl font-extrabold">{p.business_name}</h3><p className="mt-1 text-sm font-semibold text-primary">{p.project_type}</p><p className="mt-3 text-sm leading-6 text-muted-foreground">{p.result}</p></div></>; }
 function PriceCard({title,price,desc,features,popular=false}:{title:string;price:string;desc:string;features:string[];popular?:boolean}) { return <article className={`relative rounded-xl p-8 text-foreground ${popular ? "border-2 border-coral bg-card bg-gradient-to-b from-coral/[0.12] lg:-translate-y-4" : "border border-primary/15 bg-card bg-gradient-to-b from-primary/[0.08]"}`}>{popular && <span className="absolute -top-3 right-5 rounded-full bg-coral px-3 py-1 text-xs font-bold text-coral-foreground">Most Popular</span>}<h3 className="text-2xl font-extrabold">{title}</h3><p className="mt-3 min-h-14 text-sm leading-6 text-muted-foreground">{desc}</p><p className="mt-6 text-4xl font-extrabold">{price}</p><ul className="mt-7 space-y-3">{features.map(f=><li key={f} className="flex gap-3 text-sm"><Check className={`shrink-0 rounded-full bg-primary/10 p-0.5 ${popular ? "text-coral" : "text-primary"}`} size={18}/>{f}</li>)}</ul><a href="#contact" className={`mt-8 inline-flex w-full items-center justify-center rounded-lg px-5 py-3 font-bold transition hover:-translate-y-0.5 ${popular ? "bg-coral text-coral-foreground" : "bg-primary text-primary-foreground"}`}>Choose {title}</a></article>; }
-function Footer() { return <footer className="border-t border-primary-foreground/10 bg-deep py-14 text-primary-foreground"><div className="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-4 lg:px-8"><div><Logo dark/><p className="mt-4 text-sm text-primary-foreground/60">Powering Businesses Into the Digital Age</p></div><div><h3 className="font-bold">Quick Links</h3><div className="mt-4 space-y-2 text-sm text-primary-foreground/60">{["Home","Services","Portfolio","Pricing","About","Contact"].map(x=><a key={x} className="block hover:text-primary" href={`#${x.toLowerCase()}`}>{x}</a>)}</div></div><div><h3 className="font-bold">Services</h3><div className="mt-4 space-y-2 text-sm text-primary-foreground/60">{["Website Development","Custom Systems","SEO & Visibility","Automation","Support Plans"].map(x=><p key={x}>{x}</p>)}</div></div><div><h3 className="font-bold">Follow our work</h3><div className="mt-4 flex gap-3"><a aria-label="Instagram" href="https://www.instagram.com/rehobothtecbnologiestz/" target="_blank" rel="noreferrer" className="grid size-10 place-items-center rounded-lg border border-primary-foreground/15 hover:text-primary"><Instagram size={18}/></a></div></div></div><div className="mx-auto mt-12 max-w-7xl border-t border-primary-foreground/10 px-5 pt-7 text-xs text-primary-foreground/50 lg:px-8">© 2026 Rehoboth InfoTech. All rights reserved.</div></footer>; }
