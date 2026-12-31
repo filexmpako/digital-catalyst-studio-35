@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { useSiteSettings } from "@/lib/site-settings";
 import { ServicePage, serviceHead } from "@/components/service-page";
 
 export const Route = createFileRoute("/services/system-development")({
@@ -98,6 +99,8 @@ const faqs = [
 ];
 
 function SystemDevelopmentPage() {
+  const { enterprise_price } = useSiteSettings();
+
   return (
     <ServicePage
       name="System Development"
@@ -135,7 +138,7 @@ function SystemDevelopmentPage() {
       </article>
       <article className="rounded-xl border border-coral/40 bg-gradient-to-b from-coral/[0.12] to-card p-8 sm:p-10">
         <p className="text-sm font-bold uppercase text-muted-foreground">Enterprise package</p>
-        <h2 className="mt-4 text-3xl font-extrabold">TSh 550,000</h2>
+        <h2 className="mt-4 text-3xl font-extrabold">{enterprise_price}</h2>
         <p className="mt-4 leading-7 text-muted-foreground">
           Custom systems are part of our Enterprise package, with a priority development timeline,
           ongoing maintenance and support, and dedicated account support.

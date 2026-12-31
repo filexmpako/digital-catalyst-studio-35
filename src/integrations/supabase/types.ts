@@ -14,8 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_users: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       contact_leads: {
         Row: {
+          admin_notes: string | null
           business_name: string
           created_at: string
           email: string
@@ -28,6 +44,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          admin_notes?: string | null
           business_name: string
           created_at?: string
           email: string
@@ -40,6 +57,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          admin_notes?: string | null
           business_name?: string
           created_at?: string
           email?: string
@@ -95,12 +113,54 @@ export type Database = {
         }
         Relationships: []
       }
+      site_settings: {
+        Row: {
+          ai_consultation_price: string
+          ai_solutions_price: string
+          email: string
+          enterprise_price: string
+          growth_price: string
+          id: boolean
+          instagram_url: string
+          phone: string
+          starter_price: string
+          updated_at: string
+          whatsapp: string
+        }
+        Insert: {
+          ai_consultation_price?: string
+          ai_solutions_price?: string
+          email?: string
+          enterprise_price?: string
+          growth_price?: string
+          id?: boolean
+          instagram_url?: string
+          phone?: string
+          starter_price?: string
+          updated_at?: string
+          whatsapp?: string
+        }
+        Update: {
+          ai_consultation_price?: string
+          ai_solutions_price?: string
+          email?: string
+          enterprise_price?: string
+          growth_price?: string
+          id?: boolean
+          instagram_url?: string
+          phone?: string
+          starter_price?: string
+          updated_at?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

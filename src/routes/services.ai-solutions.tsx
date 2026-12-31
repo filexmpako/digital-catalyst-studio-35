@@ -9,6 +9,7 @@ import {
   Workflow,
 } from "lucide-react";
 
+import { useSiteSettings } from "@/lib/site-settings";
 import { ServicePage, serviceHead } from "@/components/service-page";
 
 export const Route = createFileRoute("/services/ai-solutions")({
@@ -83,10 +84,6 @@ const steps = [
 
 const faqs = [
   {
-    q: "How much does it cost?",
-    a: "AI Solutions is a paid service. The price depends on the task, the tools involved, and how much needs to be connected. We agree on the scope and price with you before any work starts.",
-  },
-  {
     q: "Will AI replace my staff?",
     a: "That isn't the goal. We use AI for repetitive work, so your people have more time for customers and for decisions that need human judgement.",
   },
@@ -101,6 +98,14 @@ const faqs = [
 ];
 
 function AiSolutionsPage() {
+  const { ai_solutions_price: price } = useSiteSettings();
+  const costFaq = {
+    q: "How much does it cost?",
+    a: price
+      ? `AI Solutions is a paid service, priced at ${price}. We confirm the scope with you before any work starts.`
+      : "AI Solutions is a paid service. The price depends on the task, the tools involved, and how much needs to be connected. We agree on the scope and price with you before any work starts.",
+  };
+
   return (
     <ServicePage
       name="AI Solutions"
@@ -117,7 +122,7 @@ function AiSolutionsPage() {
       offerings={offerings}
       stepsTitle="Start small, then grow what works"
       steps={steps}
-      faqs={faqs}
+      faqs={[costFaq, ...faqs]}
       closing="Tell us which task takes too much of your time"
       closingText="We'll reply with the scope and price before any work starts."
       cta={{ label: "Request a Quote", href: "/?service=AI+Solutions#contact" }}
